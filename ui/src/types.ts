@@ -24,6 +24,8 @@ export interface RxGroup {
   name: string;
   contacts: string[];
 }
+export type Tone = { ctcss: number } | { dcs: { code: number; inverted: boolean } };
+
 export interface Channel {
   name: string;
   rx_hz: number;
@@ -36,8 +38,8 @@ export interface Channel {
   tx_contact: string | null;
   rx_group: string | null;
   bandwidth: Bandwidth;
-  rx_tone: unknown | null;
-  tx_tone: unknown | null;
+  rx_tone: Tone | null;
+  tx_tone: Tone | null;
   scan_list: string | null;
 }
 export interface Zone {
@@ -75,6 +77,10 @@ export interface RawImage {
   blocks: number;
   info: { factory_number: string; serial: string; model: string; firmware: string };
   path?: string;
+}
+export interface RadioRead {
+  image: RawImage;
+  codeplug: Codeplug;
 }
 export interface PortInfo {
   name: string;

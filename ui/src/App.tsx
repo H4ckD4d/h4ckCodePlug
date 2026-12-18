@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { api, inTauri } from "./api";
 import { useHistory } from "./history";
 import { renameChannel, renameContact, renameRxGroup } from "./rename";
-import type { CallType, Codeplug, Issue, PortInfo, RadioModel, RawImage } from "./types";
+import type { CallType, Codeplug, Issue, PortInfo, RadioModel, RadioRead, RawImage, Tone } from "./types";
 import { emptyCodeplug, newChannel } from "./types";
 
 type Tab = "channels" | "zones" | "contacts" | "groups" | "settings" | "radio" | "about";
@@ -82,9 +82,10 @@ export default function App() {
         const r = await api.open();
         if (!r) return;
         cp.reset(r.codeplug);
-        setPath(r.path);
-        setDirty(false);
-        return `Aberto: ${r.path}`;
+        const isBin = r.path.endsWith(".bin");
+        setPath(isBin ? null : r.path);
+        setDirty(isBin);
+        return isBin ? `Leitura do rádio aberta: ${r.path} (use Salvar para gerar o .yaml)` : `Aberto: ${r.path}`;
       }),
     salvar: (as = false) =>
       run("Salvar", async () => {
@@ -167,7 +168,22 @@ export default function App() {
         {tab === "contacts" && <Contacts c={c} edit={edit} />}
         {tab === "groups" && <Groups c={c} edit={edit} />}
         {tab === "settings" && <SettingsTab c={c} edit={edit} />}
-        {tab === "radio" && <RadioTab c={c} models={models} setStatus={setStatus} />}
+        {tab === "radio" && (
+          <RadioTab
+            c={c}
+            models={models}
+            setStatus={setStatus}
+            onLoaded={(read) => {
+              cp.reset(read.codeplug);
+              setPath(null);
+              setDirty(true);
+              setTab("channels");
+              setStatus(
+                `Rádio lido: ${read.codeplug.channels.length} canais, ${read.codeplug.zones.length} zonas, ${read.codeplug.contacts.length} contatos. Backup em ${read.image.path}`,
+              );
+            }}
+          />
+        )}
         {tab === "about" && <About />}
       </main>
 
@@ -218,7 +234,7 @@ function Channels({ c, edit }: EditProps) {
         <thead>
           <tr>
             <th>#</th><th>Nome</th><th>RX (MHz)</th><th>TX (MHz)</th><th>Modo</th><th>Potência</th>
-            <th>CC</th><th>TS</th><th>Contato TX</th><th>Grupo RX</th><th>Banda</th><th>Só RX</th><th />
+            <th>CC</th><th>TS</th><th>Contato TX</th><th>Grupo RX</th><th>Banda</th><th>Tom RX</th><th>Tom TX</th><th>Scan</th><th>Só RX</th><th />
           </tr>
         </thead>
         <tbody>
@@ -227,7 +243,7 @@ function Channels({ c, edit }: EditProps) {
             return (
               <tr key={i}>
                 <td>{i + 1}</td>
-                <td><input value={ch.name} onChange={(e) => edit((x) => renameChannel(x, i, e.target.value))} /></td>
+                <td><input className="name" value={ch.name} onChange={(e) => edit((x) => renameChannel(x, i, e.target.value))} /></td>
                 <td><MhzInput value={ch.rx_hz} onChange={(v) => set(i, { rx_hz: v })} /></td>
                 <td><MhzInput value={ch.tx_hz} onChange={(v) => set(i, { tx_hz: v })} /></td>
                 <td>
@@ -271,6 +287,14 @@ function Channels({ c, edit }: EditProps) {
                     <option value="narrow">12,5 kHz</option>
                   </select>
                 </td>
+                <td><ToneInput disabled={dig} value={ch.rx_tone} onChange={(t) => set(i, { rx_tone: t })} /></td>
+                <td><ToneInput disabled={dig} value={ch.tx_tone} onChange={(t) => set(i, { tx_tone: t })} /></td>
+                <td>
+                  <select value={ch.scan_list ?? ""} onChange={(e) => set(i, { scan_list: e.target.value || null })}>
+                    <option value="">—</option>
+                    {c.scan_lists.map((sl) => <option key={sl.name}>{sl.name}</option>)}
+                  </select>
+                </td>
                 <td><input type="checkbox" checked={ch.rx_only} onChange={(e) => set(i, { rx_only: e.target.checked })} /></td>
                 <td className="ops">
                   <button onClick={() => edit((x) => ({ ...x, channels: move(x.channels, i, -1) }))}>↑</button>
@@ -285,6 +309,27 @@ function Channels({ c, edit }: EditProps) {
       </table>
       {!c.channels.length && <p className="empty">Nenhum canal. Clique em "+ Canal" ou importe um CSV.</p>}
     </section>
+  );
+}
+
+const toneText = (t: Tone | null) =>
+  !t ? "" : "ctcss" in t ? t.ctcss.toFixed(1) : `D${String(t.dcs.code).padStart(3, "0")}${t.dcs.inverted ? "I" : "N"}`;
+const parseTone = (s: string): Tone | null => {
+  const v = s.trim().toUpperCase();
+  if (!v) return null;
+  const d = v.match(/^D?(\d{3})([NI])$/);
+  if (d) return { dcs: { code: +d[1], inverted: d[2] === "I" } };
+  const f = parseFloat(v.replace(",", "."));
+  return isNaN(f) ? null : { ctcss: f };
+};
+
+/** Tom CTCSS (ex.: 67.0) ou DCS (ex.: D023N / D023I). Aplica ao sair do campo. */
+function ToneInput({ value, onChange, disabled }: { value: Tone | null; onChange: (t: Tone | null) => void; disabled?: boolean }) {
+  const [text, setText] = useState(toneText(value));
+  useEffect(() => setText(toneText(value)), [value]);
+  return (
+    <input className="narrow tone" disabled={disabled} placeholder="—" value={text} title="CTCSS (67.0) ou DCS (D023N)"
+      onChange={(e) => setText(e.target.value)} onBlur={() => onChange(parseTone(text))} />
   );
 }
 
@@ -444,7 +489,7 @@ function SettingsTab({ c, edit }: EditProps) {
   );
 }
 
-function RadioTab({ c, models, setStatus }: { c: Codeplug; models: RadioModel[]; setStatus: (s: string) => void }) {
+function RadioTab({ c, models, setStatus, onLoaded }: { c: Codeplug; models: RadioModel[]; setStatus: (s: string) => void; onLoaded: (r: RadioRead) => void }) {
   const [ports, setPorts] = useState<PortInfo[]>([]);
   const [port, setPort] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
@@ -459,8 +504,8 @@ function RadioTab({ c, models, setStatus }: { c: Codeplug; models: RadioModel[];
     try {
       const r = await api.dumpRadio(c.radio_model!, port, setProgress);
       if (r) {
-        setResult(r);
-        setStatus(`Backup salvo: ${r.path}`);
+        setResult(r.image);
+        onLoaded(r);
       }
     } catch (e) {
       setStatus(String(e));
@@ -481,13 +526,14 @@ function RadioTab({ c, models, setStatus }: { c: Codeplug; models: RadioModel[];
       <p>
         <button disabled={!c.radio_model || !port || progress !== null} onClick={dump}
           title={!c.radio_model ? "Escolha o rádio no topo da janela" : ""}>
-          Ler do rádio (backup .bin)
+          Ler do rádio
         </button>{" "}
         <button disabled title="Disponível quando a decodificação do rádio estiver pronta">Gravar no rádio</button>
         {progress !== null && <> <progress value={progress} max={1} /> {Math.round(progress * 100)}%</>}
       </p>
       <p className="note">
-        A leitura não altera nada no rádio. Deixe o rádio ligado, num canal normal (fora do menu), com o cabo bem encaixado.
+        A leitura não altera nada no rádio. O app salva um backup .bin e abre canais, zonas e contatos para edição.
+        Deixe o rádio ligado, num canal normal (fora do menu), com o cabo bem encaixado.
       </p>
       {result && (
         <div className="result">

@@ -5,7 +5,7 @@
 // Ponte com o backend Rust (Tauri). Fora do Tauri (ex.: `npm run dev` no
 // navegador) as funções que precisam do sistema avisam que não estão disponíveis.
 
-import type { Channel, Codeplug, Issue, PortInfo, RadioModel, RawImage } from "./types";
+import type { Channel, Codeplug, Issue, PortInfo, RadioModel, RadioRead } from "./types";
 import { emptyCodeplug } from "./types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -16,7 +16,10 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
   return invoke<T>(cmd, args);
 }
 
-const FILE_FILTERS = [{ name: "Codeplug h4ckCodePlug", extensions: ["yaml", "yml", "json"] }];
+const FILE_FILTERS = [
+  { name: "Codeplug (h4ckCodePlug ou leitura do rádio)", extensions: ["yaml", "yml", "json", "bin"] },
+];
+const SAVE_FILTERS = [{ name: "Codeplug h4ckCodePlug", extensions: ["yaml", "yml", "json"] }];
 
 async function pickOpen(filters = FILE_FILTERS): Promise<string | null> {
   const { open } = await import("@tauri-apps/plugin-dialog");
@@ -24,7 +27,7 @@ async function pickOpen(filters = FILE_FILTERS): Promise<string | null> {
   return typeof r === "string" ? r : null;
 }
 
-async function pickSave(defaultPath: string, filters = FILE_FILTERS): Promise<string | null> {
+async function pickSave(defaultPath: string, filters = SAVE_FILTERS): Promise<string | null> {
   const { save } = await import("@tauri-apps/plugin-dialog");
   return save({ defaultPath, filters });
 }
@@ -39,7 +42,7 @@ export const api = {
     return { path, codeplug: await call<Codeplug>("open_codeplug", { path }) };
   },
   async save(codeplug: Codeplug, path: string | null): Promise<string | null> {
-    const target = path ?? (await pickSave("codeplug.yaml"));
+    const target = path && !path.endsWith(".bin") ? path : await pickSave("codeplug.yaml", SAVE_FILTERS);
     if (!target) return null;
     await call("save_codeplug", { path: target, codeplug });
     return target;
@@ -66,13 +69,14 @@ export const api = {
     return call("list_ports");
   },
   /** Lê o rádio (só leitura) e salva o backup .bin. Retorna null se cancelar. */
-  async dumpRadio(model: string, port: string, onProgress: (p: number) => void): Promise<RawImage | null> {
+  async dumpRadio(model: string, port: string, onProgress: (p: number) => void): Promise<RadioRead | null> {
     const path = await pickSave("backup-radio.bin", [{ name: "Backup do rádio", extensions: ["bin"] }]);
     if (!path) return null;
     const { listen } = await import("@tauri-apps/api/event");
     const stop = await listen<number>("radio-progress", (e) => onProgress(e.payload));
     try {
-      return { ...(await call<RawImage>("dump_radio", { model, port, path })), path };
+      const r = await call<RadioRead>("dump_radio", { model, port, path });
+      return { ...r, image: { ...r.image, path } };
     } finally {
       stop();
     }

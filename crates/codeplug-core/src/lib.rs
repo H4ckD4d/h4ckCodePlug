@@ -7,6 +7,7 @@
 
 pub mod csv_io;
 pub mod kydera;
+pub mod kydera_map;
 pub mod model;
 pub mod radio;
 pub mod validate;

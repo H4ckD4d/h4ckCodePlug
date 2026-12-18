@@ -174,8 +174,14 @@ impl Codeplug {
         Ok(serde_json::from_str(s)?)
     }
 
-    /// Abre um arquivo no formato aberto (`.yaml`/`.yml` ou `.json`).
+    /// Abre um arquivo no formato aberto (`.yaml`/`.yml` ou `.json`) ou uma
+    /// leitura de rádio (`.bin`).
     pub fn load(path: &Path) -> Result<Self> {
+        if ext(path) == "bin" {
+            let data = std::fs::read(path)?;
+            let model = crate::kydera_map::guess_model(&data);
+            return crate::kydera_map::decode(&data, model);
+        }
         let text = std::fs::read_to_string(path)?;
         match ext(path).as_str() {
             "yaml" | "yml" => Self::from_yaml(&text),

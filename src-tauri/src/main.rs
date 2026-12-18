@@ -61,17 +61,25 @@ fn list_ports() -> CmdResult<Vec<radio::PortInfo>> {
     radio::list_ports().map_err(s)
 }
 
+#[derive(serde::Serialize)]
+struct RadioRead {
+    image: codeplug_core::kydera::RawImage,
+    codeplug: Codeplug,
+}
+
 /// Lê a memória do rádio (só leitura) e salva o backup bruto em `path`.
 /// Roda fora da thread da interface e envia o progresso no evento "radio-progress".
 #[tauri::command]
-async fn dump_radio(app: AppHandle, model: String, port: String, path: PathBuf) -> CmdResult<codeplug_core::kydera::RawImage> {
+async fn dump_radio(app: AppHandle, model: String, port: String, path: PathBuf) -> CmdResult<RadioRead> {
     tauri::async_runtime::spawn_blocking(move || {
-        let img = radio::read_raw(&model, &port, &mut |p| {
+        let image = radio::read_raw(&model, &port, &mut |p| {
             let _ = app.emit("radio-progress", p);
         })
         .map_err(s)?;
-        std::fs::write(&path, &img.data).map_err(s)?;
-        Ok(img)
+        // O backup é salvo antes de qualquer interpretação dos dados.
+        std::fs::write(&path, &image.data).map_err(s)?;
+        let codeplug = codeplug_core::kydera_map::decode(&image.data, Some(&model)).map_err(s)?;
+        Ok(RadioRead { image, codeplug })
     })
     .await
     .map_err(s)?

@@ -6,7 +6,7 @@ Funciona em **Windows, macOS (Intel e Apple Silicon) e Linux**, é software livr
 
 ![Tela do h4ckCodePlug](docs/screenshot.png)
 
-> ⚠️ **Projeto em fase inicial.** O editor de arquivos já funciona. Rádios da família Kydera (GD-88, RT73/DB25-D) já podem ser **lidos** para um backup `.bin`; a decodificação e a gravação estão em desenvolvimento.
+> ⚠️ **Projeto em fase inicial.** O editor de arquivos já funciona. Rádios da família Kydera (GD-88, RT73/DB25-D) já podem ser **lidos**: o app salva um backup `.bin` e abre canais, zonas, contatos, grupos RX e listas de scan para edição. A gravação no rádio está em desenvolvimento.
 
 ## O que já faz
 
@@ -15,7 +15,7 @@ Funciona em **Windows, macOS (Intel e Apple Silicon) e Linux**, é software livr
 - Renomear um canal ou contato atualiza todas as referências a ele
 - Validação em tempo real: referências quebradas, color code, timeslot, frequência fora da faixa do rádio, limites de nomes e quantidades
 - Importa e exporta canais em CSV (Excel, Google Sheets, LibreOffice)
-- Formato aberto `.yaml` / `.json`
+- Formato aberto `.yaml` / `.json`; também abre leituras de rádio `.bin`
 - Linha de comando `h4ckcp` para automação
 - Leitura da memória do rádio para backup (`h4ckcp dump --model radioddity-gd88 --port /dev/cu.usbserial-XXXX`)
 - Modo escuro automático
@@ -24,9 +24,9 @@ Funciona em **Windows, macOS (Intel e Apple Silicon) e Linux**, é software livr
 
 | Rádio | Também vendido como | Status |
 |---|---|---|
-| Retevis RT73 | Radioddity DB25-D, Kydera CDR-300UV | leitura de backup (em teste) |
+| Retevis RT73 | Radioddity DB25-D, Kydera CDR-300UV | leitura completa (em teste) |
 | Radioddity DB40-D | | planejado |
-| Radioddity GD-88 | | leitura de backup (em teste) |
+| Radioddity GD-88 | | leitura completa (testado com rádio real) |
 | BTECH DMR-6X2UV | | planejado |
 
 Quer ajudar com outro modelo? Abra uma issue com o modelo e, se possível, um arquivo de codeplug lido do rádio.
