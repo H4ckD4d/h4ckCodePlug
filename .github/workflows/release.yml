@@ -1,7 +1,8 @@
 # h4ckCodePlug — Copyright (C) 2026 Chris Cruz aka h4ckd4d — GPL-3.0-or-later
 #
 # Gera os instaladores para Windows, macOS (Intel + Apple Silicon) e Linux
-# quando uma tag "v*" é enviada (ex.: git tag v0.1.0 && git push --tags).
+# quando uma tag "v*" é enviada, ou manualmente em Actions > Release > Run workflow.
+# A versão (tag v__VERSION__) vem de src-tauri/tauri.conf.json.
 # Os arquivos ficam num rascunho de Release para revisão antes de publicar.
 #
 # Assinatura no macOS (opcional, evita o aviso do Gatekeeper): cadastre os
@@ -62,18 +63,37 @@ jobs:
 
       - run: npm ci
 
-      - uses: tauri-apps/tauri-action@v0
+      # Só repassa as credenciais da Apple quando existem. Sem elas, o app é
+      # assinado "ad-hoc" (-), o que permite rodar no Apple Silicon.
+      - name: Assinatura do macOS
+        if: startsWith(matrix.platform, 'macos')
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$APPLE_CERTIFICATE" ]; then
+            {
+              echo "APPLE_CERTIFICATE=$APPLE_CERTIFICATE"
+              echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+              echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+              echo "APPLE_ID=$APPLE_ID"
+              echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+              echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            } >> "$GITHUB_ENV"
+          else
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+          fi
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "h4ckCodePlug ${{ github.ref_name }}"
+          tagName: v__VERSION__
+          releaseName: "h4ckCodePlug v__VERSION__"
           releaseBody: "h4ckCodePlug — por Chris Cruz aka h4ckd4d. Veja o README para instalar."
           releaseDraft: true
           prerelease: true

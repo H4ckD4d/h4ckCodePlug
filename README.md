@@ -57,7 +57,7 @@ src-tauri              app desktop (Tauri 2)
 ui                     interface (React + TypeScript + Vite)
 ```
 
-Para publicar uma versão: `git tag v0.1.0 && git push --tags`. O GitHub Actions gera os instaladores para todos os sistemas num rascunho de Release.
+Para publicar uma versão: ajuste a versão em `src-tauri/tauri.conf.json` e crie uma Release com a tag `vX.Y.Z` no GitHub (ou rode Actions > Release > Run workflow). O GitHub Actions gera os instaladores para todos os sistemas e anexa na Release.
 
 ## Créditos
 
