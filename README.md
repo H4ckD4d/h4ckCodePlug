@@ -6,7 +6,7 @@ Funciona em **Windows, macOS (Intel e Apple Silicon) e Linux**, é software livr
 
 ![Tela do h4ckCodePlug](docs/screenshot.png)
 
-> ⚠️ **Projeto em fase inicial.** O editor de arquivos já funciona; a leitura e a gravação direto no rádio ainda estão em desenvolvimento. Sempre guarde um backup do codeplug original.
+> ⚠️ **Projeto em fase inicial.** O editor de arquivos já funciona. Rádios da família Kydera (GD-88, RT73/DB25-D) já podem ser **lidos** para um backup `.bin`; a decodificação e a gravação estão em desenvolvimento.
 
 ## O que já faz
 
@@ -17,15 +17,16 @@ Funciona em **Windows, macOS (Intel e Apple Silicon) e Linux**, é software livr
 - Importa e exporta canais em CSV (Excel, Google Sheets, LibreOffice)
 - Formato aberto `.yaml` / `.json`
 - Linha de comando `h4ckcp` para automação
+- Leitura da memória do rádio para backup (`h4ckcp dump --model radioddity-gd88 --port /dev/cu.usbserial-XXXX`)
 - Modo escuro automático
 
 ## Rádios
 
 | Rádio | Também vendido como | Status |
 |---|---|---|
-| Retevis RT73 | Radioddity DB25-D, Kydera CDR-300UV | planejado (primeiro) |
+| Retevis RT73 | Radioddity DB25-D, Kydera CDR-300UV | leitura de backup (em teste) |
 | Radioddity DB40-D | | planejado |
-| Radioddity GD-88 | | planejado |
+| Radioddity GD-88 | | leitura de backup (em teste) |
 | BTECH DMR-6X2UV | | planejado |
 
 Quer ajudar com outro modelo? Abra uma issue com o modelo e, se possível, um arquivo de codeplug lido do rádio.
@@ -63,7 +64,7 @@ Para publicar uma versão: ajuste a versão em `src-tauri/tauri.conf.json` e cri
 
 Criado e mantido por **Chris Cruz aka h4ckd4d** ([@H4ckD4d](https://github.com/H4ckD4d)).
 
-Inspirado pela ideia de editores de codeplug da comunidade de radioamadorismo. Nenhum código, nome ou marca de software de terceiros foi copiado. A pesquisa de protocolos se apoia em documentação pública e em projetos livres como o [qdmr](https://github.com/hmatuschek/qdmr) (GPL-3.0).
+Inspirado pela ideia de editores de codeplug da comunidade de radioamadorismo. Nenhum código, nome ou marca de software de terceiros foi copiado. A pesquisa de protocolos se apoia em documentação pública e em projetos livres: o protocolo da família Kydera segue o trabalho de engenharia reversa do [RT73-utils](https://github.com/davidmpye/RT73-utils) de David Pye M0DMP (GPL-3.0), e o [qdmr](https://github.com/hmatuschek/qdmr) (GPL-3.0) serve de referência geral.
 
 ## Licença
 

@@ -34,6 +34,18 @@ enum Cmd {
     Radios,
     /// Lista as portas USB/seriais conectadas
     Ports,
+    /// Lê a memória do rádio (só leitura) e salva um backup .bin
+    Dump {
+        /// Modelo do rádio (veja `h4ckcp radios`)
+        #[arg(long)]
+        model: String,
+        /// Porta serial, ex.: /dev/cu.usbserial-XXXX ou COM3
+        #[arg(long)]
+        port: String,
+        /// Arquivo de saída
+        #[arg(long, default_value = "backup-radio.bin")]
+        out: PathBuf,
+    },
 }
 
 fn main() -> ExitCode {
@@ -95,6 +107,17 @@ fn run(cli: Cli) -> codeplug_core::Result<ExitCode> {
                 let alias = if m.aliases.is_empty() { String::new() } else { format!(" (= {})", m.aliases.join(", ")) };
                 println!("{:<20} {}{}  [{:?}]", m.id, m.name, alias, m.status);
             }
+        }
+        Cmd::Dump { model, port, out } => {
+            println!("Lendo o rádio em {port}... (só leitura)");
+            let img = radio::read_raw(&model, &port, &mut |p| {
+                eprint!("\r{:3.0}%", p * 100.0);
+            })?;
+            eprintln!();
+            std::fs::write(&out, &img.data)?;
+            println!("handshake: {}", img.handshake_hex);
+            println!("{} blocos, {} bytes salvos em {}", img.blocks, img.data.len(), out.display());
+            println!("modelo: {} | firmware: {} | série: {}", img.info.model, img.info.firmware, img.info.serial);
         }
         Cmd::Ports => {
             let ports = radio::list_ports()?;

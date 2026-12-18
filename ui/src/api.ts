@@ -5,7 +5,7 @@
 // Ponte com o backend Rust (Tauri). Fora do Tauri (ex.: `npm run dev` no
 // navegador) as funções que precisam do sistema avisam que não estão disponíveis.
 
-import type { Channel, Codeplug, Issue, PortInfo, RadioModel } from "./types";
+import type { Channel, Codeplug, Issue, PortInfo, RadioModel, RawImage } from "./types";
 import { emptyCodeplug } from "./types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -65,7 +65,16 @@ export const api = {
   async ports(): Promise<PortInfo[]> {
     return call("list_ports");
   },
-  async readRadio(model: string, port: string): Promise<Codeplug> {
-    return call("read_radio", { model, port });
+  /** Lê o rádio (só leitura) e salva o backup .bin. Retorna null se cancelar. */
+  async dumpRadio(model: string, port: string, onProgress: (p: number) => void): Promise<RawImage | null> {
+    const path = await pickSave("backup-radio.bin", [{ name: "Backup do rádio", extensions: ["bin"] }]);
+    if (!path) return null;
+    const { listen } = await import("@tauri-apps/api/event");
+    const stop = await listen<number>("radio-progress", (e) => onProgress(e.payload));
+    try {
+      return { ...(await call<RawImage>("dump_radio", { model, port, path })), path };
+    } finally {
+      stop();
+    }
   },
 };

@@ -62,3 +62,4 @@ fieldset { background: var(--panel); border: 1px solid var(--line); border-radiu
 .toolbar button { white-space: nowrap; }
 .toolbar label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .toolbar select { max-width: 320px; }
+.result { background: var(--panel); border: 1px solid var(--accent); border-radius: 6px; padding: 8px 10px; }

@@ -70,6 +70,12 @@ export interface RadioModel {
   family: string;
   status: "planned" | "in_progress" | "supported";
 }
+export interface RawImage {
+  handshake_hex: string;
+  blocks: number;
+  info: { factory_number: string; serial: string; model: string; firmware: string };
+  path?: string;
+}
 export interface PortInfo {
   name: string;
   description: string;

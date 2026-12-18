@@ -7,6 +7,7 @@
 
 use codeplug_core::{csv_io, radio, validate, Codeplug, CREDITS};
 use std::path::PathBuf;
+use tauri::{AppHandle, Emitter};
 
 type CmdResult<T> = Result<T, String>;
 
@@ -60,10 +61,20 @@ fn list_ports() -> CmdResult<Vec<radio::PortInfo>> {
     radio::list_ports().map_err(s)
 }
 
+/// Lê a memória do rádio (só leitura) e salva o backup bruto em `path`.
+/// Roda fora da thread da interface e envia o progresso no evento "radio-progress".
 #[tauri::command]
-fn read_radio(model: String, port: String) -> CmdResult<Codeplug> {
-    let mut d = radio::driver_for(&model).map_err(s)?;
-    d.read(&port, &mut |_| {}).map_err(s)
+async fn dump_radio(app: AppHandle, model: String, port: String, path: PathBuf) -> CmdResult<codeplug_core::kydera::RawImage> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let img = radio::read_raw(&model, &port, &mut |p| {
+            let _ = app.emit("radio-progress", p);
+        })
+        .map_err(s)?;
+        std::fs::write(&path, &img.data).map_err(s)?;
+        Ok(img)
+    })
+    .await
+    .map_err(s)?
 }
 
 fn main() {
@@ -79,7 +90,7 @@ fn main() {
             import_csv,
             list_models,
             list_ports,
-            read_radio
+            dump_radio
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o h4ckCodePlug");

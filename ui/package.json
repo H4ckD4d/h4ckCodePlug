@@ -1,7 +1,7 @@
 {
   "name": "h4ckcodeplug-ui",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "GPL-3.0-or-later",
   "author": "Chris Cruz aka h4ckd4d",
   "type": "module",

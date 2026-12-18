@@ -66,7 +66,7 @@ pub static MODELS: &[RadioModel] = &[
         max_channels: 4000, // a confirmar
         max_zones: 250,     // a confirmar
         max_contacts: 10000, // a confirmar
-        status: SupportStatus::Planned,
+        status: SupportStatus::InProgress,
     },
     RadioModel {
         id: "radioddity-db40d",
@@ -90,7 +90,7 @@ pub static MODELS: &[RadioModel] = &[
         max_channels: 4000,
         max_zones: 250,
         max_contacts: 10000,
-        status: SupportStatus::Planned,
+        status: SupportStatus::InProgress,
     },
     RadioModel {
         id: "btech-dmr6x2uv",
@@ -146,6 +146,15 @@ pub trait RadioDriver {
     fn read(&mut self, port: &str, progress: &mut dyn FnMut(f32)) -> Result<Codeplug>;
     /// Grava o codeplug no rádio. O app sempre faz backup antes.
     fn write(&mut self, port: &str, cp: &Codeplug, progress: &mut dyn FnMut(f32)) -> Result<()>;
+}
+
+/// Lê a memória bruta do rádio (só leitura), para backup e diagnóstico.
+pub fn read_raw(model_id: &str, port: &str, progress: &mut dyn FnMut(f32)) -> Result<crate::kydera::RawImage> {
+    let m = find_model(model_id).ok_or_else(|| Error::Radio(format!("modelo '{model_id}' desconhecido")))?;
+    match m.family {
+        "Kydera" => crate::kydera::read_raw(port, progress),
+        _ => Err(Error::Radio(format!("leitura do {} ainda não implementada", m.name))),
+    }
 }
 
 /// Retorna o driver do modelo, quando já existir.

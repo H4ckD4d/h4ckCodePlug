@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { api, inTauri } from "./api";
 import { useHistory } from "./history";
 import { renameChannel, renameContact, renameRxGroup } from "./rename";
-import type { CallType, Codeplug, Issue, PortInfo, RadioModel } from "./types";
+import type { CallType, Codeplug, Issue, PortInfo, RadioModel, RawImage } from "./types";
 import { emptyCodeplug, newChannel } from "./types";
 
 type Tab = "channels" | "zones" | "contacts" | "groups" | "settings" | "radio" | "about";
@@ -447,10 +447,27 @@ function SettingsTab({ c, edit }: EditProps) {
 function RadioTab({ c, models, setStatus }: { c: Codeplug; models: RadioModel[]; setStatus: (s: string) => void }) {
   const [ports, setPorts] = useState<PortInfo[]>([]);
   const [port, setPort] = useState("");
+  const [progress, setProgress] = useState<number | null>(null);
+  const [result, setResult] = useState<RawImage | null>(null);
   const refresh = () =>
     api.ports().then((p) => { setPorts(p); setPort(p[0]?.name ?? ""); }).catch((e) => setStatus(String(e)));
   useEffect(() => { if (inTauri) refresh(); }, []);
   const statusLabel = { planned: "planejado", in_progress: "em desenvolvimento", supported: "suportado" };
+  const dump = async () => {
+    setResult(null);
+    setProgress(0);
+    try {
+      const r = await api.dumpRadio(c.radio_model!, port, setProgress);
+      if (r) {
+        setResult(r);
+        setStatus(`Backup salvo: ${r.path}`);
+      }
+    } catch (e) {
+      setStatus(String(e));
+    } finally {
+      setProgress(null);
+    }
+  };
   return (
     <section className="form">
       <h3>Cabo de programação</h3>
@@ -462,15 +479,22 @@ function RadioTab({ c, models, setStatus }: { c: Codeplug; models: RadioModel[];
         <button onClick={refresh} disabled={!inTauri}>Atualizar</button>
       </label>
       <p>
-        <button
-          disabled={!c.radio_model || !port}
-          onClick={() => api.readRadio(c.radio_model!, port).catch((e) => setStatus(String(e)))}
-        >
-          Ler do rádio
+        <button disabled={!c.radio_model || !port || progress !== null} onClick={dump}
+          title={!c.radio_model ? "Escolha o rádio no topo da janela" : ""}>
+          Ler do rádio (backup .bin)
         </button>{" "}
-        <button disabled title="Disponível quando o driver do rádio estiver pronto">Gravar no rádio</button>
+        <button disabled title="Disponível quando a decodificação do rádio estiver pronta">Gravar no rádio</button>
+        {progress !== null && <> <progress value={progress} max={1} /> {Math.round(progress * 100)}%</>}
       </p>
-      <p className="note">Antes de gravar, o app sempre salva um backup do que está no rádio.</p>
+      <p className="note">
+        A leitura não altera nada no rádio. Deixe o rádio ligado, num canal normal (fora do menu), com o cabo bem encaixado.
+      </p>
+      {result && (
+        <div className="result">
+          <b>Leitura concluída</b>: {result.blocks} blocos ({(result.blocks * 2).toLocaleString()} KB) salvos em {result.path}
+          <br />Modelo: {result.info.model || "?"} · Firmware: {result.info.firmware || "?"} · Série: {result.info.serial || "?"}
+        </div>
+      )}
       <h3>Rádios</h3>
       <table>
         <thead><tr><th>Modelo</th><th>Também vendido como</th><th>Família</th><th>Suporte</th></tr></thead>
