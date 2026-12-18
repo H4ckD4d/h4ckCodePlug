@@ -1,0 +1,17 @@
+{
+  "name": "h4ckcodeplug",
+  "private": true,
+  "version": "0.1.0",
+  "description": "h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR",
+  "license": "GPL-3.0-or-later",
+  "author": "Chris Cruz aka h4ckd4d",
+  "scripts": {
+    "postinstall": "npm --prefix ui ci",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.0"
+  }
+}

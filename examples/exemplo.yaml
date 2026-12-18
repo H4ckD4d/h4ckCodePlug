@@ -1,0 +1,53 @@
+# Codeplug de exemplo do h4ckCodePlug — por Chris Cruz aka h4ckd4d
+# As frequências são ilustrativas; ajuste para as repetidoras da sua região.
+format_version: 1
+radio_model: kydera-cdr300uv
+settings:
+  radio_name: PY0XXX
+  dmr_id: 7240000
+  intro_line1: h4ckCodePlug
+  intro_line2: by h4ckd4d
+contacts:
+- name: Brasil
+  dmr_id: 724
+  call_type: group
+- name: Local
+  dmr_id: 9
+  call_type: group
+- name: Mundial
+  dmr_id: 91
+  call_type: group
+rx_groups:
+- name: Brasil + Local
+  contacts: [Brasil, Local]
+channels:
+- name: Simplex 2m
+  rx_hz: 146520000
+  tx_hz: 146520000
+  mode: analog
+- name: Simplex 70cm
+  rx_hz: 446000000
+  tx_hz: 446000000
+  mode: analog
+  bandwidth: narrow
+- name: DMR Brasil TS1
+  rx_hz: 439000000
+  tx_hz: 434000000
+  mode: digital
+  color_code: 1
+  timeslot: 1
+  tx_contact: Brasil
+  rx_group: Brasil + Local
+- name: DMR Local TS2
+  rx_hz: 439000000
+  tx_hz: 434000000
+  mode: digital
+  color_code: 1
+  timeslot: 2
+  tx_contact: Local
+  rx_group: Brasil + Local
+zones:
+- name: Simplex
+  channels: [Simplex 2m, Simplex 70cm]
+- name: DMR
+  channels: [DMR Brasil TS1, DMR Local TS2]

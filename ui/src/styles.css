@@ -1,0 +1,64 @@
+/* h4ckCodePlug — Copyright (C) 2026 Chris Cruz aka h4ckd4d — GPL-3.0-or-later */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9; --panel: #fff; --fg: #1d2330; --muted: #6b7385; --line: #dde1e8;
+  --accent: #0f7b6c; --bad: #c0392b; --warn: #b9770e;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171c; --panel: #1c2027; --fg: #e5e8ee; --muted: #8b93a5; --line: #2c323c; --accent: #2bb39f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+.app { display: flex; flex-direction: column; height: 100vh; }
+button, input, select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.toolbar, .tabs, .status { display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { color: var(--accent); margin-right: 8px; }
+.sep { width: 1px; height: 20px; background: var(--line); }
+.grow { flex: 1; }
+.tabs button { border: none; border-radius: 0; border-bottom: 2px solid transparent; }
+.tabs button.active { border-bottom-color: var(--accent); color: var(--accent); }
+.content { flex: 1; overflow: auto; padding: 12px; }
+table { border-collapse: collapse; width: 100%; background: var(--panel); }
+th, td { border-bottom: 1px solid var(--line); padding: 3px 5px; text-align: left; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; }
+td input:not([type=checkbox]) { width: 100%; min-width: 60px; }
+input.mhz { width: 100px; font-variant-numeric: tabular-nums; }
+input.narrow { width: 54px; min-width: 0; }
+span.ops { display: inline-flex; gap: 2px; }
+td.ops button { margin-right: 2px; }
+.ops button { padding: 1px 6px; }
+.row-actions { margin-bottom: 8px; }
+.empty, .note { color: var(--muted); }
+.split { display: flex; gap: 12px; }
+.split aside { width: 220px; }
+.detail { flex: 1; }
+.two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.list { list-style: none; padding: 0; margin: 6px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+ol.list { list-style: decimal inside; }
+.list li { padding: 4px 8px; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+ol.list li { display: list-item; }
+ol.list li .ops { float: right; }
+.list li.active { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+fieldset { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; margin: 3px 10px 3px 0; }
+.form { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.form label { display: flex; gap: 8px; align-items: center; }
+.status { border-top: 1px solid var(--line); border-bottom: none; color: var(--muted); position: relative; }
+.status details summary { cursor: pointer; }
+.status details.bad summary { color: var(--bad); }
+.status details.good summary { color: var(--accent); }
+.status details ul { position: absolute; bottom: 100%; right: 10px; max-height: 40vh; overflow: auto; width: 520px; margin: 0; padding: 8px 8px 8px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.status li.error { color: var(--bad); }
+.status li.warning { color: var(--warn); }
+.credit { font-size: 11px; }
+.about { text-align: center; padding-top: 40px; }
+.about h1 { color: var(--accent); }
+.toolbar { flex-wrap: wrap; }
+.toolbar button { white-space: nowrap; }
+.toolbar label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.toolbar select { max-width: 320px; }
