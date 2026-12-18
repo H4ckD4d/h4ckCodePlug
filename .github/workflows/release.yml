@@ -1,4 +1,4 @@
-# h4ckCodePlug — Copyright (C) 2026 Chris Cruz aka h4ckd4d — GPL-3.0-or-later
+# h4ckCodePlug — Copyright (C) 2026 Chris Cruz (h4ckd4d) — GPL-3.0-or-later
 #
 # Gera os instaladores para Windows, macOS (Intel + Apple Silicon) e Linux
 # quando uma tag "v*" é enviada, ou manualmente em Actions > Release > Run workflow.
@@ -94,7 +94,15 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: "h4ckCodePlug v__VERSION__"
-          releaseBody: "h4ckCodePlug — por Chris Cruz aka h4ckd4d. Veja o README para instalar."
-          releaseDraft: true
-          prerelease: true
+          releaseBody: |
+            **h4ckCodePlug** — free, open-source codeplug editor for DMR and analog radios. Built by **Chris Cruz (h4ckd4d)**.
+
+            ### Download
+            - **macOS** (Apple Silicon and Intel): `.dmg`. First launch: right-click the app > Open (the app is not notarized yet).
+            - **Windows**: `.msi` or `-setup.exe` (x64 or ARM64).
+            - **Linux**: `.AppImage`, `.deb` or `.rpm`.
+
+            See the [README](https://github.com/H4ckD4d/h4ckCodePlug#readme) for supported radios and how to help. If this project is useful to you, please consider [supporting it](https://github.com/H4ckD4d/h4ckCodePlug#support-the-project).
+          releaseDraft: false
+          prerelease: false
           args: ${{ matrix.args }}

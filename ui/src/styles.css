@@ -1,4 +1,4 @@
-/* h4ckCodePlug — Copyright (C) 2026 Chris Cruz aka h4ckd4d — GPL-3.0-or-later */
+/* h4ckCodePlug — Copyright (C) 2026 Chris Cruz (h4ckd4d) — GPL-3.0-or-later */
 :root {
   color-scheme: light dark;
   --bg: #f3f5f8; --panel: #fff; --panel2: #f8f9fb; --fg: #1d2330; --muted: #6b7385; --line: #e1e5ec;
@@ -156,3 +156,16 @@ fieldset { background: var(--panel); border: 1px solid var(--line); border-radiu
 .about > svg { color: var(--accent); }
 .about h1 { color: var(--accent); margin: 8px 0; }
 .card label.port-row .inline select { min-width: 320px; }
+
+/* Language, donation and About */
+.side-foot { display: flex; flex-direction: column; gap: 6px; }
+.lang { display: flex; align-items: center; gap: 6px; color: var(--side-muted); padding: 0 4px; }
+.lang select { flex: 1; appearance: none; -webkit-appearance: none; background: transparent; border: 1px solid #ffffff1a; color: var(--side-fg); padding: 4px 8px; }
+.lang select option { background: var(--panel); color: var(--fg); }
+.donate { display: flex; align-items: center; justify-content: center; gap: 6px; background: #e0567a26; border: 1px solid #e0567a55; color: #ff9db5; border-radius: 6px; padding: 6px; }
+.donate:hover { background: #e0567a40; }
+.about-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; max-width: 760px; margin: 24px auto; text-align: left; }
+.about-cards .card { margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.about-cards .card h3 { margin: 0; }
+.donate-card h3 svg { color: #e0567a !important; }
+.form .card label { align-items: flex-start; }

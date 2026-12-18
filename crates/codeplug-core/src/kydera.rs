@@ -1,5 +1,5 @@
-// h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR
-// Copyright (C) 2026 Chris Cruz aka h4ckd4d
+// h4ckCodePlug — cross-platform codeplug editor for DMR radios
+// Copyright (C) 2026 Chris Cruz (h4ckd4d)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Protocolo serial da família Kydera (Retevis RT73, Radioddity DB25-D,
@@ -98,7 +98,7 @@ pub fn read_raw(port_name: &str, progress: &mut dyn FnMut(f32)) -> Result<RawIma
     let mut port = serialport::new(port_name, BAUD)
         .timeout(Duration::from_millis(200))
         .open()
-        .map_err(|e| Error::Radio(format!("não consegui abrir {port_name}: {e}")))?;
+        .map_err(|e| Error::Radio(format!("could not open {port_name}: {e}")))?;
     // Igual ao comportamento padrão do pyserial usado na referência.
     let _ = port.write_data_terminal_ready(true);
     let _ = port.write_request_to_send(true);
@@ -119,11 +119,11 @@ pub fn read_raw(port_name: &str, progress: &mut dyn FnMut(f32)) -> Result<RawIma
     let handshake_hex = hex(&resp);
     if resp.is_empty() {
         return Err(Error::Radio(
-            "o rádio não respondeu. Confira se ele está ligado, com o cabo bem encaixado e no canal normal (não no menu)".into(),
+            "the radio did not answer. Check that it is on, the cable is fully plugged in and it is on a normal channel (not in the menu)".into(),
         ));
     }
     let blocks = blocks_from_handshake(&resp).ok_or_else(|| {
-        Error::Radio(format!("resposta inesperada do rádio ({} bytes): {handshake_hex}", resp.len()))
+        Error::Radio(format!("unexpected radio response ({} bytes): {handshake_hex}", resp.len()))
     })?;
 
     let mut data = Vec::with_capacity(blocks * BLOCK);
@@ -132,7 +132,7 @@ pub fn read_raw(port_name: &str, progress: &mut dyn FnMut(f32)) -> Result<RawIma
         let chunk = read_up_to(&mut port, BLOCK, Duration::from_secs(10));
         if chunk.len() != BLOCK {
             return Err(Error::Radio(format!(
-                "bloco {} de {blocks} veio com {} bytes (esperado {BLOCK})",
+                "block {} of {blocks} came with {} bytes (expected {BLOCK})",
                 i + 1,
                 chunk.len()
             )));

@@ -1,5 +1,5 @@
-// h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR
-// Copyright (C) 2026 Chris Cruz aka h4ckd4d
+// h4ckCodePlug — cross-platform codeplug editor for DMR radios
+// Copyright (C) 2026 Chris Cruz (h4ckd4d)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Modelos de rádio conhecidos e a interface que cada driver implementa.
@@ -129,7 +129,7 @@ pub static MODELS: &[RadioModel] = &[
     RadioModel {
         id: "baofeng-dm1701",
         name: "Baofeng DM-1701",
-        aliases: &["Retevis RT84", "TYT MD-UV380 (família)"],
+        aliases: &["Retevis RT84", "TYT MD-UV380 (family)"],
         family: "TYT",
         bands: &[VHF, UHF],
         max_name_len: 16,
@@ -161,7 +161,7 @@ pub static MODELS: &[RadioModel] = &[
     chirp("btech-uv25x2", "BTECH UV-25X2", &["UV-25X4", "UV-50X2"], "BTECH", &[VHF, V220, UHF520], 200),
     chirp("btech-gmrs50x1", "BTECH GMRS-50X1", &["GMRS-V2", "GMRS-PRO"], "BTECH", &[VHF, UHF520], 200),
     chirp("retevis-rt22", "Retevis RT22", &[], "Retevis", &[UHF], 16),
-    chirp("chirp-generic", "Outro rádio do CHIRP", &["qualquer modelo suportado pelo CHIRP"], "CHIRP", &[Band { min_hz: 26_000_000, max_hz: 1_300_000_000 }], 1000),
+    chirp("chirp-generic", "Other CHIRP radio", &["any model supported by CHIRP"], "CHIRP", &[Band { min_hz: 26_000_000, max_hz: 1_300_000_000 }], 1000),
 ];
 
 pub fn find_model(id: &str) -> Option<&'static RadioModel> {
@@ -196,7 +196,7 @@ pub fn list_ports() -> Result<Vec<PortInfo>> {
                 ),
                 serialport::SerialPortType::BluetoothPort => "Bluetooth".into(),
                 serialport::SerialPortType::PciPort => "PCI".into(),
-                serialport::SerialPortType::Unknown => "desconhecida".into(),
+                serialport::SerialPortType::Unknown => "serial".into(),
             };
             PortInfo { name: p.port_name, description }
         })
@@ -214,15 +214,15 @@ pub trait RadioDriver {
 
 /// Lê a memória bruta do rádio (só leitura), para backup e diagnóstico.
 pub fn read_raw(model_id: &str, port: &str, progress: &mut dyn FnMut(f32)) -> Result<crate::kydera::RawImage> {
-    let m = find_model(model_id).ok_or_else(|| Error::Radio(format!("modelo '{model_id}' desconhecido")))?;
+    let m = find_model(model_id).ok_or_else(|| Error::Radio(format!("unknown model '{model_id}'")))?;
     match m.family {
         "Kydera" => crate::kydera::read_raw(port, progress),
-        _ => Err(Error::Radio(format!("leitura do {} ainda não implementada", m.name))),
+        _ => Err(Error::Radio(format!("reading the {} is not implemented yet", m.name))),
     }
 }
 
 /// Retorna o driver do modelo, quando já existir.
 pub fn driver_for(model_id: &str) -> Result<Box<dyn RadioDriver>> {
-    let m = find_model(model_id).ok_or_else(|| Error::Radio(format!("modelo '{model_id}' desconhecido")))?;
-    Err(Error::Radio(format!("leitura/gravação do {} ainda não implementada", m.name)))
+    let m = find_model(model_id).ok_or_else(|| Error::Radio(format!("unknown model '{model_id}'")))?;
+    Err(Error::Radio(format!("reading/writing the {} is not implemented yet", m.name)))
 }

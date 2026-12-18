@@ -1,5 +1,5 @@
-// h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR
-// Copyright (C) 2026 Chris Cruz aka h4ckd4d
+// h4ckCodePlug — cross-platform codeplug editor for DMR radios
+// Copyright (C) 2026 Chris Cruz (h4ckd4d)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Importa e exporta o formato CSV genérico do CHIRP (chirpmyradio.com).
@@ -106,7 +106,7 @@ pub fn export(cp: &Codeplug) -> Result<String> {
             Power::High => "5.0W",
         };
         let skip = if ch.scan_list.is_some() { "" } else { "S" };
-        let comment = if ch.mode == Mode::Digital { "DMR (exportado como FM)" } else { "" };
+        let comment = if ch.mode == Mode::Digital { "DMR (exported as FM)" } else { "" };
         let name: String = ch.name.chars().take(16).collect();
         w.write_record([
             i.to_string(),
@@ -143,7 +143,7 @@ pub fn import(text: &str) -> Result<Vec<Channel>> {
     let col = |name: &str| headers.iter().position(|h| h.trim().eq_ignore_ascii_case(name));
     let idx: Vec<Option<usize>> = HEADER.iter().map(|h| col(h)).collect();
     if idx[2].is_none() {
-        return Err(Error::UnknownFormat("CSV sem a coluna Frequency (não parece ser do CHIRP)".into()));
+        return Err(Error::UnknownFormat("CSV has no Frequency column (does not look like a CHIRP export)".into()));
     }
     let mut out = Vec::new();
     let mut names = std::collections::HashMap::<String, usize>::new();

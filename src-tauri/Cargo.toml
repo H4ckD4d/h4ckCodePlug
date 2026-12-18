@@ -1,10 +1,10 @@
 [package]
 name = "h4ckcodeplug-app"
-description = "h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR"
-version = "0.2.0"
+description = "h4ckCodePlug — cross-platform codeplug editor for DMR radios"
+version = "0.3.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-authors = ["Chris Cruz aka h4ckd4d"]
+authors = ["Chris Cruz (h4ckd4d)"]
 repository = "https://github.com/H4ckD4d/h4ckCodePlug"
 
 [workspace]
@@ -16,6 +16,7 @@ tauri-build = { version = "2", features = [] }
 codeplug-core = { path = "../crates/codeplug-core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ureq = { version = "3", features = ["json"] }

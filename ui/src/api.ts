@@ -1,27 +1,26 @@
 // h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR
-// Copyright (C) 2026 Chris Cruz aka h4ckd4d
+// Copyright (C) 2026 Chris Cruz (h4ckd4d)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Ponte com o backend Rust (Tauri). Fora do Tauri (ex.: `npm run dev` no
 // navegador) as funções que precisam do sistema avisam que não estão disponíveis.
 
 import type { Channel, Codeplug, Issue, PortInfo, RadioModel, RadioRead, DmrUser, Talkgroup } from "./types";
+import { t } from "./i18n";
 import { emptyCodeplug } from "./types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
-  if (!inTauri) throw new Error("Disponível só no app desktop.");
+  if (!inTauri) throw new Error(t("desktop_only"));
   const { invoke } = await import("@tauri-apps/api/core");
   return invoke<T>(cmd, args);
 }
 
-const FILE_FILTERS = [
-  { name: "Codeplug (h4ckCodePlug ou leitura do rádio)", extensions: ["yaml", "yml", "json", "bin"] },
-];
+const fileFilters = () => [{ name: t("f_codeplug"), extensions: ["yaml", "yml", "json", "bin"] }];
 const SAVE_FILTERS = [{ name: "Codeplug h4ckCodePlug", extensions: ["yaml", "yml", "json"] }];
 
-async function pickOpen(filters = FILE_FILTERS): Promise<string | null> {
+async function pickOpen(filters = fileFilters()): Promise<string | null> {
   const { open } = await import("@tauri-apps/plugin-dialog");
   const r = await open({ multiple: false, filters });
   return typeof r === "string" ? r : null;
@@ -52,7 +51,7 @@ export const api = {
     return call("validate_codeplug", { codeplug, model: codeplug.radio_model });
   },
   async exportCsv(codeplug: Codeplug): Promise<boolean> {
-    const path = await pickSave("canais.csv", [{ name: "CSV", extensions: ["csv"] }]);
+    const path = await pickSave("channels.csv", [{ name: "CSV", extensions: ["csv"] }]);
     if (!path) return false;
     await call("export_csv", { path, codeplug });
     return true;
@@ -63,12 +62,12 @@ export const api = {
     return call("import_csv", { path });
   },
   async exportChirp(codeplug: Codeplug): Promise<number | null> {
-    const path = await pickSave("chirp.csv", [{ name: "CSV do CHIRP", extensions: ["csv"] }]);
+    const path = await pickSave("chirp.csv", [{ name: "CHIRP CSV", extensions: ["csv"] }]);
     if (!path) return null;
     return call("export_chirp", { path, codeplug });
   },
   async importChirp(): Promise<Channel[] | null> {
-    const path = await pickOpen([{ name: "CSV do CHIRP", extensions: ["csv"] }]);
+    const path = await pickOpen([{ name: "CHIRP CSV", extensions: ["csv"] }]);
     if (!path) return null;
     return call("import_chirp", { path });
   },
@@ -95,7 +94,7 @@ export const api = {
   },
   /** Lê o rádio (só leitura) e salva o backup .bin. Retorna null se cancelar. */
   async dumpRadio(model: string, port: string, onProgress: (p: number) => void): Promise<RadioRead | null> {
-    const path = await pickSave("backup-radio.bin", [{ name: "Backup do rádio", extensions: ["bin"] }]);
+    const path = await pickSave("backup-radio.bin", [{ name: t("f_backup"), extensions: ["bin"] }]);
     if (!path) return null;
     const { listen } = await import("@tauri-apps/api/event");
     const stop = await listen<number>("radio-progress", (e) => onProgress(e.payload));

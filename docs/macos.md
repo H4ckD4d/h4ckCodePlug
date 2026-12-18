@@ -1,32 +1,25 @@
-# Abrindo o h4ckCodePlug no macOS
+# Running h4ckCodePlug on macOS
 
-O h4ckCodePlug é distribuído como app **universal** (roda nativo em Intel e Apple Silicon).
+h4ckCodePlug ships as a **universal** app: it runs natively on Apple Silicon and Intel Macs.
 
-Enquanto o projeto não tiver um certificado Apple Developer, o app não é notarizado
-e o macOS pode bloquear a primeira abertura com a mensagem "não pode ser aberto"
-ou "está danificado".
+Until the project has an Apple Developer certificate, the app is not notarized, and macOS may block the first launch with "cannot be opened" or "is damaged".
 
-## Liberando a primeira abertura
+## Allowing the first launch
 
-1. Abra o `.dmg` e arraste o **h4ckCodePlug** para **Aplicativos**.
-2. Tente abrir o app uma vez (o macOS vai bloquear).
-3. Vá em **Ajustes do Sistema > Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim**.
+1. Open the `.dmg` and drag **h4ckCodePlug** to **Applications**.
+2. Right-click the app and choose **Open**, then confirm.
+3. If it is still blocked, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
-Se aparecer "está danificado", rode no Terminal:
+If macOS says the app "is damaged", run this in Terminal:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/h4ckCodePlug.app
 ```
 
-## Cabo de programação
+## Programming cable
 
-A maioria dos cabos usa chips USB-serial (Prolific PL2303, CH340, FTDI). O macOS
-recente já reconhece vários deles. A aba **Rádio** do app lista as portas
-encontradas; se o cabo não aparecer, instale o driver do fabricante do chip.
+Most cables use USB-serial chips (FTDI, Prolific PL2303, CH340). Recent macOS versions recognize many of them. The **Radio & cable** tab lists the ports found (on macOS, pick the `/dev/cu.*` one). If your cable does not show up, install the driver from the chip maker.
 
-## Assinatura oficial (para o mantenedor)
+## Official signing (for the maintainer)
 
-O workflow `release.yml` já está preparado para assinar e notarizar. Basta
-cadastrar os secrets `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
-`APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` e `APPLE_TEAM_ID` no
-repositório (requer conta Apple Developer).
+The `release.yml` workflow is ready to sign and notarize. Add the `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` and `APPLE_TEAM_ID` secrets to the repository (requires an Apple Developer account).

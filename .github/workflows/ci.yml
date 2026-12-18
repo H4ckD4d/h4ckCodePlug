@@ -1,4 +1,4 @@
-# h4ckCodePlug — Copyright (C) 2026 Chris Cruz aka h4ckd4d — GPL-3.0-or-later
+# h4ckCodePlug — Copyright (C) 2026 Chris Cruz (h4ckd4d) — GPL-3.0-or-later
 #
 # Este repositório usa SHA-256 no Git; actions/checkout precisa ser v6 ou mais novo.
 name: CI

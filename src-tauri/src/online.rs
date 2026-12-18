@@ -1,5 +1,5 @@
-// h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR
-// Copyright (C) 2026 Chris Cruz aka h4ckd4d
+// h4ckCodePlug — cross-platform codeplug editor for DMR radios
+// Copyright (C) 2026 Chris Cruz (h4ckd4d)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Serviços online: RadioID.net (IDs DMR) e BrandMeister (talkgroups).
@@ -63,10 +63,10 @@ fn get_json<T: for<'de> Deserialize<'de>>(url: &str, query: &[(&str, &str)]) -> 
         req = req.query(*k, *v);
     }
     req.call()
-        .map_err(|e| format!("falha ao consultar {url}: {e}"))?
+        .map_err(|e| format!("request to {url} failed: {e}"))?
         .body_mut()
         .read_json::<T>()
-        .map_err(|e| format!("resposta inválida de {url}: {e}"))
+        .map_err(|e| format!("invalid response from {url}: {e}"))
 }
 
 const RADIOID: &str = "https://radioid.net/api/dmr/user/";

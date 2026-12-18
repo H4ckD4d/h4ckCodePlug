@@ -1,5 +1,5 @@
-// h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR
-// Copyright (C) 2026 Chris Cruz aka h4ckd4d
+// h4ckCodePlug — cross-platform codeplug editor for DMR radios
+// Copyright (C) 2026 Chris Cruz (h4ckd4d)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Decodifica a memória lida de rádios Kydera (GD-88, RT73/DB25-D) para o
@@ -50,7 +50,7 @@ struct Mem<'a>(&'a [u8]);
 impl Mem<'_> {
     fn slice(&self, at: usize, len: usize) -> Result<&[u8]> {
         self.0.get(at..at + len).ok_or_else(|| {
-            Error::Radio(format!("leitura incompleta: faltam dados no endereço 0x{at:X}"))
+            Error::Radio(format!("incomplete read: missing data at address 0x{at:X}"))
         })
     }
     fn le(&self, at: usize, len: usize) -> Result<u32> {
@@ -90,7 +90,7 @@ pub fn decode(data: &[u8], model_id: Option<&str>) -> Result<Codeplug> {
     let n_contacts = m.le(CONTACT_COUNT, 2)? as usize;
     let _n_channels = m.le(CHANNEL_COUNT, 2)? as usize;
     if n_zones > 250 || n_contacts > 10_000 {
-        return Err(Error::Radio("os dados lidos não parecem um codeplug Kydera válido".into()));
+        return Err(Error::Radio("the data read does not look like a valid Kydera codeplug".into()));
     }
 
     let mut cp = Codeplug::new();

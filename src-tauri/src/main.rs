@@ -1,5 +1,5 @@
-// h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR
-// Copyright (C) 2026 Chris Cruz aka h4ckd4d
+// h4ckCodePlug — cross-platform codeplug editor for DMR radios
+// Copyright (C) 2026 Chris Cruz (h4ckd4d)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Esconde o console extra no Windows em builds de release.
@@ -122,6 +122,7 @@ async fn dump_radio(app: AppHandle, model: String, port: String, path: PathBuf) 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             credits,
             new_codeplug,
@@ -140,5 +141,5 @@ fn main() {
             brandmeister_talkgroups
         ])
         .run(tauri::generate_context!())
-        .expect("erro ao iniciar o h4ckCodePlug");
+        .expect("failed to start h4ckCodePlug");
 }

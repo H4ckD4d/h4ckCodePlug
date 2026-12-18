@@ -1,6 +1,6 @@
 [package]
 name = "codeplug-core"
-description = "Modelo de dados, validação e import/export de codeplugs DMR (h4ckCodePlug)"
+description = "Data model, validation and import/export of DMR codeplugs (h4ckCodePlug)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

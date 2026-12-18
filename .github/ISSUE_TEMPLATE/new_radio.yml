@@ -1,0 +1,27 @@
+name: New radio / radio test
+description: Ask for a radio to be supported, or report a test with your radio
+labels: [radio]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Radio model
+      placeholder: "e.g. Baofeng DM-32UV (also sold as ...)"
+    validations:
+      required: true
+  - type: input
+    id: cable
+    attributes:
+      label: Programming cable
+      placeholder: "e.g. original FTDI cable, CH340, PL2303"
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you try and what happened?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can test development builds with this radio
+        - label: I can attach a codeplug read from this radio

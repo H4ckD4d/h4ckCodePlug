@@ -1,10 +1,10 @@
 {
   "name": "h4ckcodeplug",
   "private": true,
-  "version": "0.2.0",
-  "description": "h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR",
+  "version": "0.3.0",
+  "description": "h4ckCodePlug — cross-platform codeplug editor for DMR radios",
   "license": "GPL-3.0-or-later",
-  "author": "Chris Cruz aka h4ckd4d",
+  "author": "Chris Cruz (h4ckd4d)",
   "scripts": {
     "postinstall": "npm --prefix ui ci",
     "dev": "tauri dev",

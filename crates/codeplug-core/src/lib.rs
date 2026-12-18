@@ -1,5 +1,5 @@
-// h4ckCodePlug — editor de codeplug multiplataforma para rádios DMR
-// Copyright (C) 2026 Chris Cruz aka h4ckd4d
+// h4ckCodePlug — cross-platform codeplug editor for DMR radios
+// Copyright (C) 2026 Chris Cruz (h4ckd4d)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Núcleo do h4ckCodePlug: modelo de dados genérico de codeplug, validação,
@@ -16,21 +16,21 @@ pub mod validate;
 pub use model::*;
 
 /// Crédito exibido em todas as interfaces do projeto.
-pub const CREDITS: &str = "h4ckCodePlug — por Chris Cruz aka h4ckd4d";
+pub const CREDITS: &str = "h4ckCodePlug — built by Chris Cruz (h4ckd4d)";
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("erro de E/S: {0}")]
+    #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
-    #[error("YAML inválido: {0}")]
+    #[error("invalid YAML: {0}")]
     Yaml(#[from] serde_yaml::Error),
-    #[error("JSON inválido: {0}")]
+    #[error("invalid JSON: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("CSV inválido: {0}")]
+    #[error("invalid CSV: {0}")]
     Csv(#[from] csv::Error),
-    #[error("formato de arquivo não reconhecido: {0}")]
+    #[error("unrecognized file format: {0}")]
     UnknownFormat(String),
-    #[error("rádio: {0}")]
+    #[error("radio: {0}")]
     Radio(String),
 }
 
