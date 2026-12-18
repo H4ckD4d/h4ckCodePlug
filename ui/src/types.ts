@@ -70,7 +70,9 @@ export interface RadioModel {
   name: string;
   aliases: string[];
   family: string;
-  status: "planned" | "in_progress" | "supported";
+  status: "planned" | "in_progress" | "supported" | "read_only" | "chirp_csv";
+  max_name_len: number;
+  max_channels: number;
 }
 export interface RawImage {
   handshake_hex: string;
@@ -114,3 +116,16 @@ export const newChannel = (n: number): Channel => ({
   tx_tone: null,
   scan_list: null,
 });
+
+export interface DmrUser {
+  id: number;
+  callsign: string;
+  name: string;
+  city: string;
+  state: string;
+  country: string;
+}
+export interface Talkgroup {
+  id: number;
+  name: string;
+}

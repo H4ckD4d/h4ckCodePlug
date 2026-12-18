@@ -21,6 +21,10 @@ pub enum SupportStatus {
     InProgress,
     /// Lê e grava, testado com rádio real.
     Supported,
+    /// Lido pelo app (sem gravação ainda), testado com rádio real.
+    ReadOnly,
+    /// Programado pelo CHIRP; o h4ckCodePlug troca canais via CSV do CHIRP.
+    ChirpCsv,
 }
 
 /// Faixa de frequência em Hz (inclusiva).
@@ -53,6 +57,24 @@ impl RadioModel {
 
 const VHF: Band = Band { min_hz: 136_000_000, max_hz: 174_000_000 };
 const UHF: Band = Band { min_hz: 400_000_000, max_hz: 480_000_000 };
+const UHF520: Band = Band { min_hz: 400_000_000, max_hz: 520_000_000 };
+const V220: Band = Band { min_hz: 220_000_000, max_hz: 260_000_000 };
+
+/// Rádio analógico programado via CSV do CHIRP.
+const fn chirp(id: &'static str, name: &'static str, aliases: &'static [&'static str], family: &'static str, bands: &'static [Band], max_channels: usize) -> RadioModel {
+    RadioModel {
+        id,
+        name,
+        aliases,
+        family,
+        bands,
+        max_name_len: 7,
+        max_channels,
+        max_zones: 0,
+        max_contacts: 0,
+        status: SupportStatus::ChirpCsv,
+    }
+}
 
 // Limites marcados "a confirmar" precisam ser checados com o rádio real.
 pub static MODELS: &[RadioModel] = &[
@@ -86,11 +108,11 @@ pub static MODELS: &[RadioModel] = &[
         aliases: &[],
         family: "Kydera",
         bands: &[VHF, UHF],
-        max_name_len: 16,
+        max_name_len: 10,
         max_channels: 4000,
         max_zones: 250,
         max_contacts: 10000,
-        status: SupportStatus::InProgress,
+        status: SupportStatus::ReadOnly,
     },
     RadioModel {
         id: "btech-dmr6x2uv",
@@ -104,6 +126,42 @@ pub static MODELS: &[RadioModel] = &[
         max_contacts: 10000,
         status: SupportStatus::Planned,
     },
+    RadioModel {
+        id: "baofeng-dm1701",
+        name: "Baofeng DM-1701",
+        aliases: &["Retevis RT84", "TYT MD-UV380 (família)"],
+        family: "TYT",
+        bands: &[VHF, UHF],
+        max_name_len: 16,
+        max_channels: 3000,
+        max_zones: 250,
+        max_contacts: 10000,
+        status: SupportStatus::Planned,
+    },
+    RadioModel {
+        id: "baofeng-dm32uv",
+        name: "Baofeng DM-32UV",
+        aliases: &[],
+        family: "Baofeng DMR",
+        bands: &[VHF, UHF],
+        max_name_len: 16,
+        max_channels: 4000,
+        max_zones: 250,
+        max_contacts: 10000,
+        status: SupportStatus::Planned,
+    },
+    chirp("baofeng-uv5r", "Baofeng UV-5R", &["UV-5RA", "UV-5RE", "BF-F8HP", "UV-5X"], "Baofeng", &[VHF, UHF520], 128),
+    chirp("baofeng-uv5rm", "Baofeng UV-5RM", &["UV-5R Plus", "UV-5R Mini"], "Baofeng", &[VHF, UHF520], 999),
+    chirp("baofeng-uv82", "Baofeng UV-82", &["UV-82HP", "UV-82C"], "Baofeng", &[VHF, UHF520], 128),
+    chirp("baofeng-uv9r", "Baofeng UV-9R", &["UV-9R Plus", "BF-A58"], "Baofeng", &[VHF, UHF520], 128),
+    chirp("baofeng-bf888s", "Baofeng BF-888S", &[], "Baofeng", &[UHF], 16),
+    chirp("baofeng-uv17", "Baofeng UV-17", &["UV-17Pro", "UV-17R"], "Baofeng", &[VHF, UHF520], 1000),
+    chirp("baofeng-k5", "Quansheng UV-K5", &["UV-K5(8)", "UV-K6"], "Quansheng", &[VHF, UHF520], 200),
+    chirp("btech-uv5x3", "BTECH UV-5X3", &[], "BTECH", &[VHF, V220, UHF520], 200),
+    chirp("btech-uv25x2", "BTECH UV-25X2", &["UV-25X4", "UV-50X2"], "BTECH", &[VHF, V220, UHF520], 200),
+    chirp("btech-gmrs50x1", "BTECH GMRS-50X1", &["GMRS-V2", "GMRS-PRO"], "BTECH", &[VHF, UHF520], 200),
+    chirp("retevis-rt22", "Retevis RT22", &[], "Retevis", &[UHF], 16),
+    chirp("chirp-generic", "Outro rádio do CHIRP", &["qualquer modelo suportado pelo CHIRP"], "CHIRP", &[Band { min_hz: 26_000_000, max_hz: 1_300_000_000 }], 1000),
 ];
 
 pub fn find_model(id: &str) -> Option<&'static RadioModel> {
@@ -120,6 +178,12 @@ pub struct PortInfo {
 /// Lista as portas seriais (cabos de programação USB) conectadas.
 pub fn list_ports() -> Result<Vec<PortInfo>> {
     let ports = serialport::available_ports().map_err(|e| Error::Radio(e.to_string()))?;
+    let mut ports: Vec<_> = ports.into_iter().collect();
+    // Cabos USB primeiro; no macOS, prefere /dev/cu.* a /dev/tty.*
+    ports.sort_by_key(|p| {
+        let usb = matches!(p.port_type, serialport::SerialPortType::UsbPort(_));
+        (!usb, !p.port_name.contains("/cu."), p.port_name.clone())
+    });
     Ok(ports
         .into_iter()
         .map(|p| {

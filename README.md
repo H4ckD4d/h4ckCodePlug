@@ -14,20 +14,29 @@ Funciona em **Windows, macOS (Intel e Apple Silicon) e Linux**, é software livr
 - Desfazer/refazer (Ctrl/⌘+Z), duplicar, reordenar
 - Renomear um canal ou contato atualiza todas as referências a ele
 - Validação em tempo real: referências quebradas, color code, timeslot, frequência fora da faixa do rádio, limites de nomes e quantidades
+- Interface nova com ícones, barra lateral, busca e modo escuro automático
 - Importa e exporta canais em CSV (Excel, Google Sheets, LibreOffice)
+- **CHIRP**: importa e exporta o CSV do CHIRP, para programar toda a linha Baofeng, BTECH, Quansheng, Retevis e outros rádios analógicos
+- **RadioID.net**: busca seu ID DMR pelo indicativo e importa contatos por país, estado ou cidade
+- **BrandMeister**: importa a lista de talkgroups (ex.: todos que começam com 724, Brasil)
 - Formato aberto `.yaml` / `.json`; também abre leituras de rádio `.bin`
 - Linha de comando `h4ckcp` para automação
 - Leitura da memória do rádio para backup (`h4ckcp dump --model radioddity-gd88 --port /dev/cu.usbserial-XXXX`)
-- Modo escuro automático
 
 ## Rádios
 
 | Rádio | Também vendido como | Status |
 |---|---|---|
-| Retevis RT73 | Radioddity DB25-D, Kydera CDR-300UV | leitura completa (em teste) |
+| Radioddity GD-88 | | leitura pelo cabo (testado com rádio real) |
+| Retevis RT73 | Radioddity DB25-D, Kydera CDR-300UV | leitura pelo cabo (em teste) |
 | Radioddity DB40-D | | planejado |
-| Radioddity GD-88 | | leitura completa (testado com rádio real) |
 | BTECH DMR-6X2UV | | planejado |
+| Baofeng DM-1701 / DM-32UV | Retevis RT84, TYT MD-UV380 | planejado |
+| Baofeng UV-5R, UV-5RM, UV-82, UV-9R, BF-888S, UV-17 | UV-5RA, UV-5X, BF-F8HP... | via CSV do CHIRP |
+| BTECH UV-5X3, UV-25X2, GMRS-50X1 | | via CSV do CHIRP |
+| Quansheng UV-K5, Retevis RT22 e qualquer rádio do CHIRP | | via CSV do CHIRP |
+
+"Via CSV do CHIRP": leia o rádio no CHIRP, exporte em CSV e importe aqui (Importar > CSV do CHIRP). Para gravar, exporte daqui e importe no CHIRP. Gravação direta pelo cabo vem nas próximas versões.
 
 Quer ajudar com outro modelo? Abra uma issue com o modelo e, se possível, um arquivo de codeplug lido do rádio.
 

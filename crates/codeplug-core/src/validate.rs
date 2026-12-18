@@ -136,7 +136,7 @@ fn warn_limits(cp: &Codeplug, m: &RadioModel, out: &mut Vec<Issue>) {
         ("contatos", cp.contacts.len(), m.max_contacts),
     ];
     for (what, n, max) in checks {
-        if n > max {
+        if max > 0 && n > max {
             warn(what.to_string(), format!("{n} itens, o {} aceita no máximo {max}", m.name));
         }
     }

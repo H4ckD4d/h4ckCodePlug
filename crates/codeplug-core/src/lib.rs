@@ -5,6 +5,7 @@
 //! Núcleo do h4ckCodePlug: modelo de dados genérico de codeplug, validação,
 //! formato aberto (YAML/JSON), import/export CSV e a interface com os rádios.
 
+pub mod chirp_csv;
 pub mod csv_io;
 pub mod kydera;
 pub mod kydera_map;

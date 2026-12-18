@@ -5,7 +5,7 @@
 // Ponte com o backend Rust (Tauri). Fora do Tauri (ex.: `npm run dev` no
 // navegador) as funções que precisam do sistema avisam que não estão disponíveis.
 
-import type { Channel, Codeplug, Issue, PortInfo, RadioModel, RadioRead } from "./types";
+import type { Channel, Codeplug, Issue, PortInfo, RadioModel, RadioRead, DmrUser, Talkgroup } from "./types";
 import { emptyCodeplug } from "./types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -61,6 +61,31 @@ export const api = {
     const path = await pickOpen([{ name: "CSV", extensions: ["csv"] }]);
     if (!path) return null;
     return call("import_csv", { path });
+  },
+  async exportChirp(codeplug: Codeplug): Promise<number | null> {
+    const path = await pickSave("chirp.csv", [{ name: "CSV do CHIRP", extensions: ["csv"] }]);
+    if (!path) return null;
+    return call("export_chirp", { path, codeplug });
+  },
+  async importChirp(): Promise<Channel[] | null> {
+    const path = await pickOpen([{ name: "CSV do CHIRP", extensions: ["csv"] }]);
+    if (!path) return null;
+    return call("import_chirp", { path });
+  },
+  async radioidLookup(query: string): Promise<DmrUser[]> {
+    return call("radioid_lookup", { query });
+  },
+  async radioidCountry(country: string, onProgress: (p: number) => void): Promise<DmrUser[]> {
+    const { listen } = await import("@tauri-apps/api/event");
+    const stop = await listen<number>("net-progress", (e) => onProgress(e.payload));
+    try {
+      return await call("radioid_country", { country });
+    } finally {
+      stop();
+    }
+  },
+  async talkgroups(prefix: string): Promise<Talkgroup[]> {
+    return call("brandmeister_talkgroups", { prefix });
   },
   async models(): Promise<RadioModel[]> {
     return inTauri ? call("list_models") : [];
